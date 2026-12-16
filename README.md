@@ -60,6 +60,10 @@ npx cypress open        # modo interativo: escolha E2E Testing > Chrome > execut
 npm run cy:run          # modo headless no Chrome, gera vídeos em cypress/videos
 ```
 
+No Windows, basta dar dois cliques em `cypress-toolshop/rodar-cypress.bat`: ele instala as dependências, baixa o Cypress (com cache em `C:\Users\Public\cypress-cache`, sem acentos no caminho) e grava o resultado em `resultado-cypress.txt`.
+
+**Última execução (16/12/2026):** 8 de 8 cenários aprovados em 25 s, no Chrome 159 com Cypress 16.6.0 (`evidencias/CY01_resultado_cypress_8_de_8.txt` e vídeos em `evidencias/cypress-videos/`).
+
 Cenários automatizados (8):
 
 | Spec | Cenário | Tipo |

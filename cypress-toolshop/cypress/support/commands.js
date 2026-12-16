@@ -1,10 +1,12 @@
 // Comandos reutilizáveis (padrão simples de Page Actions)
 
+const API_URL = 'https://api.practicesoftwaretesting.com'
+
 // Os IDs de produto mudam quando o ambiente público é recriado,
 // então o produto é localizado pelo nome na API antes de cada teste.
 Cypress.Commands.add('obterProdutoPorNome', (nome) => {
   return cy
-    .request(`${Cypress.env('apiUrl')}/products/search?q=${encodeURIComponent(nome)}`)
+    .request(`${API_URL}/products/search?q=${encodeURIComponent(nome)}`)
     .then((res) => {
       expect(res.status).to.eq(200)
       const produto = res.body.data.find((p) => p.name === nome)
@@ -28,7 +30,9 @@ Cypress.Commands.add('login', (email, senha) => {
 
 Cypress.Commands.add('adicionarAoCarrinho', (produtoId, quantidade = 1) => {
   cy.visit(`/product/${produtoId}`)
-  cy.get('[data-test="quantity"]').clear().type(String(quantidade))
+  // Ao apagar o campo, a página volta o valor para 1 na hora; por isso o valor é selecionado e substituído
+  cy.get('[data-test="quantity"]').type(`{selectall}${quantidade}`)
+  cy.get('[data-test="quantity"]').should('have.value', String(quantidade))
   cy.get('[data-test="add-to-cart"]').should('be.enabled').click()
   cy.get('#toast-container').should('contain.text', 'Product added to shopping cart')
 })

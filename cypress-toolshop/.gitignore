@@ -1,3 +1,6 @@
 node_modules/
 cypress/videos/
 cypress/screenshots/
+log-*.txt
+resultado-cypress.txt
+fim.txt

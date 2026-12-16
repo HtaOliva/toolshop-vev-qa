@@ -1,0 +1,138 @@
+
+Cypress detected policy settings on your computer that may cause issues.
+
+The following policies were detected that may prevent Cypress from automating Chrome:
+
+ - HKEY_LOCAL_MACHINE\Software\Policies\Google\Chrome\ExtensionSettings
+
+For more information, see https://on.cypress.io/bad-browser-policy
+
+================================================================================
+
+  (Run Starting)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Cypress:        16.6.0                                                                         │
+  │ Browser:        Chrome 159 (headless)                                                          │
+  │ Node Version:   v26.15.0 (C:\Program Files\nodejs\node.exe)                                    │
+  │ Specs:          3 found (01_busca.cy.js, 02_carrinho.cy.js, 03_login.cy.js)                    │
+  │ Searched:       cypress/e2e/**/*.cy.{js,jsx,ts,tsx}                                            │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+  Running:  01_busca.cy.js                                                                  (1 of 3)
+
+
+  HU-01 - Busca de produtos
+    √ CT-UI-01 [POS] lista apenas produtos que contêm o termo buscado (3483ms)
+    √ CT-UI-02 [NEG] informa quando a busca não encontra produtos (2063ms)
+
+
+  2 passing (6s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        2                                                                                │
+  │ Passing:      2                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  0                                                                                │
+  │ Video:        true                                                                             │
+  │ Duration:     5 seconds                                                                        │
+  │ Spec Ran:     01_busca.cy.js                                                                   │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Video)
+
+  -  Video output: C:\Users\Ágata\Documents\toolshop-vev-qa\cypress-toolshop\cypress\videos\01_busca.cy.js.mp4
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+  Running:  02_carrinho.cy.js                                                               (2 of 3)
+
+
+  HU-02 - Carrinho de compras
+    √ CT-UI-03 [POS] adiciona produto e calcula o total corretamente (6770ms)
+    √ CT-UI-04 [NEG] não permite quantidade 0 no carrinho (ajusta para 1) (4983ms)
+    √ CT-UI-05 [NEG] bloqueia compra de produto sem estoque na interface (1789ms)
+
+
+  3 passing (14s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        3                                                                                │
+  │ Passing:      3                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  0                                                                                │
+  │ Video:        true                                                                             │
+  │ Duration:     13 seconds                                                                       │
+  │ Spec Ran:     02_carrinho.cy.js                                                                │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Video)
+
+  -  Video output: C:\Users\Ágata\Documents\toolshop-vev-qa\cypress-toolshop\cypress\videos\02_carrinho.cy.js.mp4
+
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+                                                                                                    
+  Running:  03_login.cy.js                                                                  (3 of 3)
+
+
+  HU-03 - Login do cliente
+    √ CT-UI-06 [NEG] exige e-mail e senha (1976ms)
+    √ CT-UI-07 [NEG] recusa credenciais inválidas (1339ms)
+    √ CT-UI-08 [POS] autentica cliente válido e abre Minha Conta (2034ms)
+
+
+  3 passing (6s)
+
+
+  (Results)
+
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ Tests:        3                                                                                │
+  │ Passing:      3                                                                                │
+  │ Failing:      0                                                                                │
+  │ Pending:      0                                                                                │
+  │ Skipped:      0                                                                                │
+  │ Screenshots:  0                                                                                │
+  │ Video:        true                                                                             │
+  │ Duration:     5 seconds                                                                        │
+  │ Spec Ran:     03_login.cy.js                                                                   │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+
+  (Video)
+
+  -  Video output: C:\Users\Ágata\Documents\toolshop-vev-qa\cypress-toolshop\cypress\videos\03_login.cy.js.mp4
+
+
+================================================================================
+
+  (Run Finished)
+
+
+       Spec                                              Tests  Passing  Failing  Pending  Skipped  
+  ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+  │ √  01_busca.cy.js                           00:05        2        2        -        -        - │
+  ├────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ √  02_carrinho.cy.js                        00:13        3        3        -        -        - │
+  ├────────────────────────────────────────────────────────────────────────────────────────────────┤
+  │ √  03_login.cy.js                           00:05        3        3        -        -        - │
+  └────────────────────────────────────────────────────────────────────────────────────────────────┘
+    √  All specs passed!                        00:25        8        8        -        -        -  
+

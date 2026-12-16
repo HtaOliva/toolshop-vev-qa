@@ -8,9 +8,6 @@ module.exports = defineConfig({
     defaultCommandTimeout: 10000,
     video: true,
     screenshotOnRunFailure: true,
-    retries: { runMode: 1, openMode: 0 },
-    env: {
-      apiUrl: 'https://api.practicesoftwaretesting.com'
-    }
+    retries: { runMode: 1, openMode: 0 }
   }
 })
