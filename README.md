@@ -88,6 +88,6 @@ Adicione nesta pasta os prints do Collection Runner e da execução do Cypress.
 A cada push, o workflow `.github/workflows/testes.yml` executa:
 
 - **API - Postman (Newman):** roda a collection com o environment e publica o relatório HTML (artefato `relatorio-postman`) e um resumo na aba Summary.
-- **Interface - Cypress:** roda os 8 cenários no Chrome e publica vídeos e prints (artefato `evidencias-cypress`).
+- **Interface - Cypress:** só roda manualmente (Run workflow). O site responde **403 Forbidden** aos servidores do GitHub Actions (proteção contra robôs), então a execução válida do Cypress é a local, com `npm run cy:run`.
 
 Para rodar de novo: aba **Actions** > **Testes automatizados** > **Run workflow**.

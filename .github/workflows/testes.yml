@@ -41,6 +41,11 @@ jobs:
 
   interface-cypress:
     name: Interface - Cypress
+    # O site practicesoftwaretesting.com responde 403 (proteção contra robôs) para os
+    # servidores do GitHub Actions. Por isso este job só roda manualmente (Run workflow)
+    # e não bloqueia o resultado; a execução de referência do Cypress é local (npm run cy:run).
+    if: github.event_name == 'workflow_dispatch'
+    continue-on-error: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -1,0 +1,21 @@
+{
+  "repositorio": "https://github.com/HtaOliva/toolshop-vev-qa",
+  "execucao": "https://github.com/HtaOliva/toolshop-vev-qa/actions/runs/49778075310",
+  "data": "2026-12-16 (manha, horario de Recife)",
+  "api_postman_newman": {
+    "status_job": "success",
+    "requisicoes": {"total": 17, "falhas": 0, "obs": "16 requisicoes da collection + 1 pm.sendRequest do pre-request do REG-DEF-01"},
+    "assertions": {"total": 58, "falhas": 2},
+    "assertions_com_falha": [
+      "REG-DEF-02: API rejeita total acumulado acima de 99 (defeito aberto)",
+      "REG-DEF-01: API rejeita produto fora de estoque (defeito aberto)"
+    ],
+    "login": "CT-API-01 executado com a conta de demonstracao a partir do servidor do GitHub: passou",
+    "evidencias": ["API02_github_actions_newman_resumo.jpg", "API03_github_actions_newman_falhas_regressao.jpg", "artefato relatorio-postman (HTML do htmlextra) na pagina da execucao"]
+  },
+  "interface_cypress": {
+    "status_job": "failure (bloqueio de ambiente, nao defeito do produto)",
+    "motivo": "cy.visit('https://practicesoftwaretesting.com/') recebeu 403 Forbidden: o site bloqueia os IPs dos servidores do GitHub Actions",
+    "decisao": "Nao contornar a protecao. Job do Cypress passou a ser manual; execucao valida deve ser local (npm run cy:run)."
+  }
+}
