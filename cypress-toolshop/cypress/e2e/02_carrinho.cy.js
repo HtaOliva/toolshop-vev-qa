@@ -6,10 +6,7 @@ describe('HU-02 - Carrinho de compras', () => {
     cy.fixture('produtos').then((p) => { produtos = p })
   })
 
-  beforeEach(() => {
-    cy.clearAllSessionStorage()
-    cy.clearAllLocalStorage()
-  })
+  // O Cypress já isola cookies, localStorage e sessionStorage entre os testes (testIsolation).
 
   it('CT-UI-03 [POS] adiciona produto e calcula o total corretamente', () => {
     cy.obterProdutoPorNome(produtos.emEstoque.nome).then((produto) => {
