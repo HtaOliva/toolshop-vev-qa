@@ -1,0 +1,10 @@
+{
+  "valido": {
+    "email": "customer@practicesoftwaretesting.com",
+    "senha": "welcome01"
+  },
+  "invalido": {
+    "email": "usuario.inexistente@example.com",
+    "senha": "SenhaErrada#123"
+  }
+}

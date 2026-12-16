@@ -1,0 +1,13 @@
+{
+  "name": "cypress-toolshop",
+  "version": "1.0.0",
+  "description": "Testes E2E da Practice Software Testing (Toolshop) - trabalho de Verificação e Validação",
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run --browser chrome",
+    "cy:run:headless": "cypress run"
+  },
+  "devDependencies": {
+    "cypress": "^13.17.0"
+  }
+}

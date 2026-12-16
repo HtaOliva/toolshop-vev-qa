@@ -1,0 +1,59 @@
+name: Testes automatizados (API + Interface)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  api-postman:
+    name: API - Postman (Newman)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar Newman
+        run: npm install -g newman newman-reporter-htmlextra
+      - name: Executar collection
+        # --suppress-exit-code: a pasta 04 falha de propósito (defeitos abertos DEF-01 e DEF-02)
+        run: |
+          mkdir -p relatorios
+          newman run postman/Toolshop_API.postman_collection.json \
+            -e postman/Toolshop_Publico.postman_environment.json \
+            -r cli,htmlextra,json \
+            --reporter-htmlextra-export relatorios/newman-report.html \
+            --reporter-htmlextra-title "Toolshop - Testes de API" \
+            --reporter-json-export relatorios/newman-report.json \
+            --suppress-exit-code | tee relatorios/newman-cli.txt
+      - name: Resumo da execução
+        run: |
+          node -e '
+          const r=require("./relatorios/newman-report.json").run;
+          const s=r.stats;
+          const fails=r.failures.map(f=>`- ${f.source.name}: ${f.error.test}`).join("\n")||"- nenhuma";
+          console.log(`## Postman / Newman\n\n| | Total | Falhas |\n|---|---|---|\n| Requisições | ${s.requests.total} | ${s.requests.failed} |\n| Assertions | ${s.assertions.total} | ${s.assertions.failed} |\n\n**Assertions com falha:**\n${fails}`)' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relatorio-postman
+          path: relatorios/
+
+  interface-cypress:
+    name: Interface - Cypress
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Executar Cypress
+        uses: cypress-io/github-action@v6
+        with:
+          working-directory: cypress-toolshop
+          browser: chrome
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidencias-cypress
+          path: |
+            cypress-toolshop/cypress/videos
+            cypress-toolshop/cypress/screenshots
+          if-no-files-found: ignore

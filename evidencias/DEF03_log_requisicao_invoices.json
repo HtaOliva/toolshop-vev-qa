@@ -1,0 +1,15 @@
+{
+  "capturado_em": "2026-12-14T18:4x-03:00",
+  "origem": "XHR interceptado no navegador ao clicar em Confirm (checkout, passo 4)",
+  "request": {
+    "method": "POST",
+    "url": "https://api.practicesoftwaretesting.com/invoices",
+    "body": {"billing_street":"Rua Teste","billing_city":"Recife","billing_state":"Pernambuco","billing_country":"BR","billing_postal_code":"50000-000","payment_method":"cash-on-delivery","payment_details":{},"cart_id":"01m9v7tpqpxjsmmj9a5090w7bv"}
+  },
+  "response": {
+    "status": 422,
+    "body": {"billing_country":["The billing_country does not match the entered address. The city does not belong to the selected country."]}
+  },
+  "interface": "Nenhuma mensagem de erro exibida; tela continua mostrando 'Payment was successful' e o botao Confirm",
+  "console": "TypeError: Cannot read properties of null (reading 'cart_items') (repetido) + Failed to load resource: 422"
+}

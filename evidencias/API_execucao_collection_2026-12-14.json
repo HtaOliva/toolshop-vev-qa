@@ -1,0 +1,27 @@
+{
+  "executado_em": "2026-12-14T23:08:18Z (20:08 horario de Recife)",
+  "build_da_aplicacao": "v2.5 | Built 2026-12-14 (build novo; banco recriado, IDs de produto alterados)",
+  "como": "Cenarios da collection executados no navegador do app com as mesmas assertions do Postman. CT-API-01 (login) feito pela aluna na tela com a conta de demonstracao (Jane Doe); o token da sessao foi usado no CT-API-03.",
+  "evidencia_login": "API01_login_conta_demo_jane_doe.jpg",
+  "resultados": [
+    {"id":"CT-API-01","status_http":"login na tela, redirecionou para /account como Jane Doe","resultado":"PASSOU"},
+    {"id":"CT-API-02","status_http":401,"assertions":"3/3","resultado":"PASSOU","ms":1042},
+    {"id":"CT-API-03","status_http":200,"assertions":"4/4","resultado":"PASSOU","ms":505},
+    {"id":"CT-API-04","status_http":401,"assertions":"2/2","resultado":"PASSOU","ms":246},
+    {"id":"CT-API-05","status_http":200,"assertions":"6/6","resultado":"PASSOU","ms":275},
+    {"id":"CT-API-06","status_http":200,"assertions":"2/2","resultado":"PASSOU","ms":265},
+    {"id":"CT-API-07","status_http":200,"assertions":"2/2","resultado":"PASSOU","ms":273},
+    {"id":"CT-API-08","status_http":404,"assertions":"2/2","resultado":"PASSOU","ms":251},
+    {"id":"CT-API-09","status_http":201,"assertions":"2/2","resultado":"PASSOU","ms":253},
+    {"id":"CT-API-10","status_http":200,"assertions":"2/2","resultado":"PASSOU","ms":519},
+    {"id":"CT-API-11","status_http":200,"assertions":"4/4","resultado":"PASSOU","ms":257},
+    {"id":"CT-API-12","status_http":422,"assertions":"2/2","resultado":"PASSOU","ms":495},
+    {"id":"CT-API-13","status_http":422,"assertions":"2/2","resultado":"PASSOU","ms":498},
+    {"id":"CT-API-14","status_http":422,"assertions":"2/2","resultado":"PASSOU","ms":493},
+    {"id":"REG-DEF-02","status_http":200,"assertions":"0/1","resultado":"FALHOU (esperado: DEF-02 aberto; carrinho ficou com 100 unidades)","ms":511},
+    {"id":"REG-DEF-01 (1a tentativa)","status_http":422,"assertions":"1/1","resultado":"FALSO POSITIVO","obs":"422 'The selected product id is invalid.': o ID fixo 01M9V5PFXJ6CBZ5T9BJ14J72AZ deixou de existir com o build novo"},
+    {"id":"REG-DEF-01 (com ID atual 01M9VCJ54NG3JR96R5KG95ES2J)","status_http":200,"resultado":"FALHOU (esperado: DEF-01 aberto; Long Nose Pliers in_stock=false entrou no carrinho)","executado_em":"2026-12-14T23:08:44Z"}
+  ],
+  "resumo": "16 cenarios: 14 passaram, 2 falharam (os 2 testes de regressao de defeitos abertos). 37 assertions das pastas 01-03 passaram.",
+  "acao_corretiva": "Collection e Cypress passaram a localizar produtos pelo nome via API em vez de usar IDs fixos."
+}

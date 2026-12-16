@@ -1,0 +1,17 @@
+{
+  "executado_em": "2026-12-14T21:46:18Z (18:46 horario de Recife)",
+  "ferramenta": "fetch() no navegador contra https://api.practicesoftwaretesting.com",
+  "resultado": [
+    {"id":"REG-01","desc":"Busca 'hammer' retorna so itens com o termo","resultado":"PASSOU","obs":"200, total 6"},
+    {"id":"REG-02","desc":"Busca inexistente retorna vazio","resultado":"PASSOU","obs":"200, total 0"},
+    {"id":"REG-03","desc":"Filtro de preco inclui o limite (14.15..14.15)","resultado":"PASSOU","obs":"total 1"},
+    {"id":"REG-04","desc":"Quantidade 99 aceita","resultado":"PASSOU","obs":"200"},
+    {"id":"REG-05","desc":"Quantidade 100 rejeitada","resultado":"PASSOU","obs":"422"},
+    {"id":"REG-06","desc":"Quantidade 0 rejeitada","resultado":"PASSOU","obs":"422"},
+    {"id":"REG-07 (DEF-02)","desc":"Total acumulado nao passa de 99","resultado":"FALHOU","obs":"200, carrinho com 100 unidades"},
+    {"id":"REG-08 (DEF-01)","desc":"Produto sem estoque rejeitado","resultado":"FALHOU","obs":"200, item aceito"},
+    {"id":"REG-09","desc":"Login invalido retorna 401","resultado":"PASSOU","obs":"401"},
+    {"id":"REG-10","desc":"Perfil sem token retorna 401","resultado":"PASSOU","obs":"401"}
+  ],
+  "resumo": "10 verificacoes, 8 passaram, 2 falharam (defeitos abertos DEF-01 e DEF-02)"
+}

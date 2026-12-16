@@ -1,0 +1,10 @@
+{
+  "origem": "XHR interceptado no navegador ao clicar em Confirm (checkout, passo 4), endereco preenchido pelo autocompletar de CEP",
+  "requisicoes": [
+    {"method":"POST","url":"https://api.practicesoftwaretesting.com/invoices","status":201,
+     "body":{"billing_street":"Avenida Franciele Campos","billing_city":"Sao Juliane do Sul","billing_state":"Sao Paulo","billing_country":"BR","billing_postal_code":"50000-000","payment_method":"cash-on-delivery","payment_details":{},"cart_id":"01m9v7tpqpxjsmmj9a5090w7bv"},
+     "resposta_parcial":{"invoice_number":"INV-2026000008","subtotal":14.15,"total":14.15}},
+    {"method":"DELETE","url":"https://api.practicesoftwaretesting.com/carts/01m9v7tpqpxjsmmj9a5090w7bv","status":204}
+  ],
+  "observacao": "O numero da casa (42), digitado no formulario, nao e enviado no payload da fatura (DEF-04)."
+}

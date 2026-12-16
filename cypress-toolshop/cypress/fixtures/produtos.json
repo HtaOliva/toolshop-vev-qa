@@ -1,0 +1,6 @@
+{
+  "termoValido": "hammer",
+  "termoInexistente": "xyzinexistente123",
+  "emEstoque": { "nome": "Combination Pliers", "preco": 14.15 },
+  "semEstoque": { "nome": "Long Nose Pliers" }
+}

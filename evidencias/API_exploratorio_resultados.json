@@ -1,0 +1,52 @@
+{
+  "executado_em": "2026-12-14 (noite, horario de Recife)",
+  "ferramenta": "fetch() no console do navegador, origem https://practicesoftwaretesting.com",
+  "api": "https://api.practicesoftwaretesting.com (OpenAPI 5.0.0)",
+  "busca": {
+    "GET /products/search?q=hammer": {"status":200,"total":6},
+    "GET /products/search?q=HAMMER": {"status":200,"total":6,"obs":"busca case-insensitive"},
+    "GET /products/search?q=xyzinexistente123": {"status":200,"total":0},
+    "GET /products/search?q=": {"status":200,"total":0,"obs":"q vazio nao gera 422"},
+    "GET /products/search (sem q)": {"status":200,"total":0,"obs":"q e obrigatorio no contrato do metodo QUERY, mas GET aceita sem q"}
+  },
+  "filtro_preco": {
+    "between=price,10,30": {"status":200,"total":22,"min":10.07,"max":24.26},
+    "between=price,14.15,14.15": {"status":200,"total":1,"obs":"limites inclusivos"},
+    "between=price,14.14,14.16": {"status":200,"total":2},
+    "between=price,30,10": {"status":200,"total":0,"obs":"faixa invertida nao e rejeitada nem corrigida"},
+    "between=price,abc,xyz": {"status":200,"total":0,"obs":"valor invalido nao gera 422"},
+    "sort=price,asc": {"status":200,"primeira_pagina":[3.55,3.95,4.65,4.92,5.55,6.25,7.23,7.99,9.17]}
+  },
+  "produto": {
+    "GET /products/01ZZZZZZZZZZZZZZZZZZZZZZZZ": {"status":404,"message":"Requested item not found"},
+    "GET /products/abc": {"status":404}
+  },
+  "carrinho": {
+    "POST /carts": {"status":201},
+    "POST /carts/{id} qtd=1": {"status":200},
+    "POST /carts/{id} qtd=0": {"status":422,"msg":"The quantity field must be at least 1."},
+    "POST /carts/{id} qtd=-1": {"status":422},
+    "POST /carts/{id} qtd=99": {"status":200},
+    "POST /carts/{id} qtd=100": {"status":422,"msg":"The quantity field must not be greater than 99."},
+    "POST /carts/{id} qtd=99 e depois qtd=1": {"status":200,"quantidade_final":100,"obs":"DEF-02 - limite acumulado nao validado"},
+    "POST /carts/{id} qtd='abc'": {"status":422,"msg":"The quantity field must be an integer."},
+    "PUT /carts/{id}/product/quantity qtd=1.5": {"status":422},
+    "POST /carts/{id} produto inexistente": {"status":422,"msg":"The selected product id is invalid."},
+    "POST /carts/{id} produto sem estoque (Long Nose Pliers)": {"status":200,"obs":"DEF-01 - API aceita produto fora de estoque"},
+    "POST /carts/{id} corpo vazio": {"status":422},
+    "DELETE /carts/{id}/product/{productId}": {"status":204},
+    "GET /carts/01ZZZZZZZZZZZZZZZZZZZZZZZZ": {"status":404}
+  },
+  "autenticacao": {
+    "POST /users/login credenciais inexistentes": {"status":401,"body":{"error":"Unauthorized"}},
+    "POST /users/login corpo vazio": {"status":401,"body":{"error":"Invalid login request"},"obs":"esperado 422/400 para requisicao malformada"},
+    "GET /users/me sem token": {"status":401},
+    "GET /invoices sem token": {"status":401}
+  },
+  "tempo_resposta_ms_5_requisicoes_sequenciais": {
+    "GET /products?page=1": [720,278,263,263,259],
+    "GET /products/search?q=hammer": [290,278,255,268,274],
+    "obs": "Medicao leve, sem carga. Primeira chamada mais lenta (conexao fria)."
+  },
+  "dados_compartilhados": "GET /brands retornou marca 'AUTOTEST_12142132_mod', criada por outros usuarios do ambiente publico"
+}

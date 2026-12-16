@@ -1,0 +1,819 @@
+{
+  "info": {
+    "_postman_id": "10275fbd-6b8d-4848-bd32-bb4688f1e51c",
+    "name": "Toolshop - Testes de API (V&V Recuperação)",
+    "description": "Automação de API da Practice Software Testing (Toolshop).\nEndpoints: /users/login, /users/me, /products/search, /products, /products/{id}, /carts, /carts/{id}.\nExecute com o Environment 'Toolshop - Público' selecionado, na ordem das pastas.\nAs pastas 01 a 03 devem passar; a pasta 04 contém testes de regressão de defeitos abertos e falha de propósito.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Autenticação",
+      "item": [
+        {
+          "name": "CT-API-01 [POS] Login com credenciais válidas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Retorna access_token do tipo Bearer\", () => {",
+                  "    pm.expect(body).to.have.property(\"access_token\").that.is.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.token_type.toLowerCase()).to.eql(\"bearer\");",
+                  "});",
+                  "pm.test(\"expires_in é um número positivo\", () => pm.expect(body.expires_in).to.be.a(\"number\").and.above(0));",
+                  "pm.environment.set(\"token\", body.access_token);",
+                  "pm.test(\"Tempo de resposta abaixo do limite (maxResponseTime)\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseTime\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "description": "Autentica o cliente de demonstração e guarda o token no Environment (variável token).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "CT-API-02 [NEG] Login com senha inválida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401 Unauthorized\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Não retorna token\", () => pm.expect(pm.response.json()).to.not.have.property(\"access_token\"));",
+                  "pm.test(\"Mensagem de erro 'Unauthorized'\", () => pm.expect(pm.response.json().error).to.eql(\"Unauthorized\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            },
+            "description": "Partição inválida de credenciais. Atenção: tentativas repetidas podem bloquear a conta (HTTP 423) no ambiente público.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{invalidPassword}}\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "CT-API-03 [POS] Consultar perfil autenticado (GET /users/me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+                  "const u = pm.response.json();",
+                  "pm.test(\"E-mail do perfil é o do usuário autenticado\", () => pm.expect(u.email).to.eql(pm.environment.get(\"customerEmail\")));",
+                  "pm.test(\"Perfil possui id, first_name e last_name\", () => {",
+                  "    pm.expect(u).to.include.keys(\"id\", \"first_name\", \"last_name\");",
+                  "});",
+                  "pm.test(\"Senha não é exposta na resposta\", () => pm.expect(u).to.not.have.property(\"password\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "Usa o token salvo no CT-API-01.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "CT-API-04 [NEG] Consultar perfil sem token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401 Unauthorized\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Mensagem 'Unauthorized'\", () => pm.expect(pm.response.json().message).to.eql(\"Unauthorized\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Catálogo de produtos",
+      "item": [
+        {
+          "name": "CT-API-05 [POS] Buscar produtos por termo válido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "const termo = pm.environment.get(\"searchTerm\").toLowerCase();",
+                  "pm.test(\"Retorna ao menos um produto\", () => pm.expect(body.data.length).to.be.above(0));",
+                  "pm.test(\"Todos os produtos contêm o termo buscado no nome\", () => {",
+                  "    body.data.forEach(p => pm.expect(p.name.toLowerCase()).to.include(termo));",
+                  "});",
+                  "pm.test(\"Cada produto tem id, nome e preço numérico positivo\", () => {",
+                  "    body.data.forEach(p => {",
+                  "        pm.expect(p.id).to.be.a(\"string\").and.not.empty;",
+                  "        pm.expect(p.price).to.be.a(\"number\").and.above(0);",
+                  "    });",
+                  "});",
+                  "pm.test(\"Paginação coerente (total >= itens da página)\", () => pm.expect(body.total).to.be.at.least(body.data.length));",
+                  "const emEstoque = body.data.find(p => p.in_stock);",
+                  "pm.environment.set(\"productId\", emEstoque.id);",
+                  "pm.environment.set(\"productPrice\", emEstoque.price);",
+                  "pm.test(\"Tempo de resposta abaixo do limite (maxResponseTime)\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxResponseTime\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/search?q={{searchTerm}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{searchTerm}}"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "CT-API-06 [NEG] Buscar termo inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Lista vazia e total 0\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.data).to.be.an(\"array\").that.is.empty;",
+                  "    pm.expect(b.total).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/search?q=xyzinexistente123",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "xyzinexistente123"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "CT-API-07 [POS] Filtrar por faixa de preço (valor limite inclusivo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+                  "const min = Number(pm.environment.get(\"minPrice\")), max = Number(pm.environment.get(\"maxPrice\"));",
+                  "pm.test(\"Todos os preços estão dentro da faixa [min, max]\", () => {",
+                  "    pm.response.json().data.forEach(p => pm.expect(p.price).to.be.within(min, max));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?between=price,{{minPrice}},{{maxPrice}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "between",
+                  "value": "price,{{minPrice}},{{maxPrice}}"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "CT-API-08 [NEG] Consultar produto inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404 Not Found\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Mensagem 'Requested item not found'\", () => pm.expect(pm.response.json().message).to.eql(\"Requested item not found\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/01ZZZZZZZZZZZZZZZZZZZZZZZZ",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "01ZZZZZZZZZZZZZZZZZZZZZZZZ"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Carrinho",
+      "item": [
+        {
+          "name": "CT-API-09 [POS] Criar carrinho",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201 Created\", () => pm.response.to.have.status(201));",
+                  "const id = pm.response.json().id;",
+                  "pm.test(\"Retorna id do carrinho\", () => pm.expect(id).to.be.a(\"string\").and.not.empty);",
+                  "pm.environment.set(\"cartId\", id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/carts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "carts"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "CT-API-10 [POS] Adicionar produto ao carrinho (quantidade 2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Mensagem de sucesso\", () => pm.expect(pm.response.json().result).to.eql(\"item added or updated\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/carts/{{cartId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "carts",
+                "{{cartId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{productId}}\",\n  \"quantity\": 2\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "CT-API-11 [POS] Consultar carrinho e validar itens",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+                  "const cart = pm.response.json();",
+                  "const item = cart.cart_items.find(i => i.product_id === pm.environment.get(\"productId\"));",
+                  "pm.test(\"Produto adicionado está no carrinho\", () => pm.expect(item).to.not.be.undefined);",
+                  "pm.test(\"Quantidade é 2\", () => pm.expect(item.quantity).to.eql(2));",
+                  "pm.test(\"Preço do item é o mesmo do catálogo\", () => pm.expect(item.product.price).to.eql(Number(pm.environment.get(\"productPrice\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/carts/{{cartId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "carts",
+                "{{cartId}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "CT-API-12 [NEG] Adicionar quantidade acima do limite (100)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422 Unprocessable Entity\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Mensagem de limite máximo 99\", () => {",
+                  "    pm.expect(pm.response.json().errors.quantity[0]).to.eql(\"The quantity field must not be greater than 99.\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/carts/{{cartId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "carts",
+                "{{cartId}}"
+              ]
+            },
+            "description": "Valor limite: 99 é válido, 100 é inválido.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{productId}}\",\n  \"quantity\": 100\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "CT-API-13 [NEG] Adicionar quantidade zero",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422 Unprocessable Entity\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Mensagem de mínimo 1\", () => pm.expect(pm.response.json().errors.quantity[0]).to.eql(\"The quantity field must be at least 1.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/carts/{{cartId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "carts",
+                "{{cartId}}"
+              ]
+            },
+            "description": "Valor limite inferior: 1 é válido, 0 é inválido.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{productId}}\",\n  \"quantity\": 0\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "CT-API-14 [NEG] Adicionar produto inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422 Unprocessable Entity\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Erro no campo product_id\", () => pm.expect(pm.response.json().errors).to.have.property(\"product_id\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/carts/{{cartId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "carts",
+                "{{cartId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"01ZZZZZZZZZZZZZZZZZZZZZZZZ\",\n  \"quantity\": 1\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Regressão de defeitos abertos (falha esperada)",
+      "item": [
+        {
+          "name": "REG-DEF-02 Quantidade acumulada não pode passar de 99",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Pré-condição: o carrinho já tem 2 unidades (CT-API-10). Enviamos +98 => total 100.",
+                  "// Resultado esperado pela regra: rejeitar (422) ou manter o total <= 99.",
+                  "// Hoje a API aceita e o carrinho fica com 100 unidades => este teste FALHA de propósito",
+                  "// até o DEF-02 ser corrigido.",
+                  "pm.test(\"REG-DEF-02: API rejeita total acumulado acima de 99\", () => {",
+                  "    pm.expect(pm.response.code).to.eql(422);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/carts/{{cartId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "carts",
+                "{{cartId}}"
+              ]
+            },
+            "description": "Teste de regressão do DEF-02. Falha esperada enquanto o defeito estiver aberto.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{productId}}\",\n  \"quantity\": 98\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "REG-DEF-01 Produto sem estoque não pode ir para o carrinho",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Localiza pelo nome o produto sem estoque (IDs mudam quando o ambiente publico e recriado)",
+                  "const nome = pm.environment.get(\"outOfStockProductName\");",
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/products/search?q=\" + encodeURIComponent(nome),",
+                  "    method: \"GET\",",
+                  "    header: { Accept: \"application/json\" }",
+                  "}, (err, res) => {",
+                  "    const p = res.json().data.find(x => x.name === nome && x.in_stock === false);",
+                  "    pm.environment.set(\"outOfStockProductId\", p ? p.id : \"\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Long Nose Pliers esta 'Out of stock'; a interface desabilita o botao, mas a API aceita.",
+                  "// Este teste FALHA de proposito ate o DEF-01 ser corrigido.",
+                  "pm.test(\"Pre-condicao: produto sem estoque encontrado no catalogo\", () => {",
+                  "    pm.expect(pm.environment.get(\"outOfStockProductId\")).to.not.be.empty;",
+                  "});",
+                  "pm.test(\"REG-DEF-01: API rejeita produto fora de estoque\", () => {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([409, 422]);",
+                  "    // evita falso positivo: o erro nao pode ser de ID invalido",
+                  "    if (pm.response.code === 422) {",
+                  "        pm.expect(JSON.stringify(pm.response.json())).to.not.include(\"selected product id is invalid\");",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/carts/{{cartId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "carts",
+                "{{cartId}}"
+              ]
+            },
+            "description": "Teste de regressão do DEF-01. Falha esperada enquanto o defeito estiver aberto.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{outOfStockProductId}}\",\n  \"quantity\": 1\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Resposta em JSON quando houver corpo\", () => {",
+          "    if (pm.response.text().length > 0) pm.response.to.have.header(\"Content-Type\");",
+          "});"
+        ]
+      }
+    }
+  ]
+}
