@@ -51,7 +51,7 @@ Observação: os IDs de produto mudam quando o ambiente público é recriado; po
 
 ## Como executar a automação de interface (Cypress)
 
-Pré-requisitos: Node.js 18+ e Google Chrome.
+Pré-requisitos: Node.js 22+ e Google Chrome.
 
 ```bash
 cd cypress-toolshop
